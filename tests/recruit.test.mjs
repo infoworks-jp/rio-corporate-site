@@ -11,6 +11,12 @@ test('current construction and office jobs retain verified application links',()
   const j=jobs[i];assert.equal(j.applyUrl,`https://jp.indeed.com/viewjob?jk=${jk}`);assert.equal(j.source,j.applyUrl);
   assert.equal(j.salaryMin,min);assert.equal(j.salaryMax,max);
   const page=read(`recruit/${j.slug}/index.html`);
+  if(j.status==='closed'){
+   assert.match(page,/募集終了/);
+   assert.doesNotMatch(page,/JobPosting/);
+   assert.ok(!page.includes(`href="${j.applyUrl}"`));
+   continue;
+  }
   assert.equal(page.split(`href="${j.applyUrl}"`).length-1,3);
   const schemas=[...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)];
   assert.equal(schemas.length,1);const schema=JSON.parse(schemas[0][1]);
