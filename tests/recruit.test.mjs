@@ -45,11 +45,19 @@ test('current working conditions replace outdated ones; ambiguity is disclosed',
 
 test('office role uses monthly pay with no invented upper limit and correct application route',()=>{
  const page=read('recruit/yokohama-office/index.html');
- const schema=JSON.parse(page.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
- assert.deepEqual(schema.baseSalary.value,{'@type':'QuantitativeValue',minValue:210000,unitText:'MONTH'});
+ const office=JSON.parse(read('recruit/jobs.json')).find(job=>job.slug==='yokohama-office');
+ if(office.status==='closed'){
+  assert.match(page,/募集終了/);
+  assert.doesNotMatch(page,/JobPosting|href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
+  assert.doesNotMatch(read('index.html'),/href="recruit\/yokohama-office\/"/);
+ }else{
+  const schema=JSON.parse(page.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
+  assert.deepEqual(schema.baseSalary.value,{'@type':'QuantitativeValue',minValue:210000,unitText:'MONTH'});
+  assert.match(page,/href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
+  assert.match(read('index.html'),/href="recruit\/yokohama-office\/"/);
+ }
  assert.match(page,/月給210,000円～/);
- assert.match(page,/href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
  assert.match(page,/CCUS/);assert.match(page,/Buildee/);assert.match(page,/10:00～19:00/);
  assert.doesNotMatch(page,/土工・とび・仮設の仕事を見る|寮についてもご相談/);
- for(const path of ['index.html','recruit/index.html','sitemap.xml','ai/rio-jobs.generated.js']) assert.match(read(path),/yokohama-office/);
+ for(const path of ['recruit/index.html','sitemap.xml','ai/rio-jobs.generated.js']) assert.match(read(path),/yokohama-office/);
 });
