@@ -10,7 +10,10 @@ assert.match(config.answer('横浜の給料').text,/2026\/12\/31/);
 assert.match(config.answer('札幌の求人').text,/広告番号3092331.*2026\/12\/20まで/);
 const office=JSON.parse(fs.readFileSync(new URL('../recruit/jobs.json',import.meta.url),'utf8')).find(job=>job.slug==='yokohama-office');
 const officeEnd=office.status==='closed'?'終了':'まで';
-assert.ok(config.answer('横浜の求人').text.includes(`広告番号${office.airworkAdId}・求人番号${office.airworkJobId}・${office.validThrough.slice(0,10).replaceAll('-','/')}${officeEnd}`));
+const officeStatus=office.airworkAdId
+ ? `広告番号${office.airworkAdId}・求人番号${office.airworkJobId}・${office.validThrough.slice(0,10).replaceAll('-','/')}${officeEnd}`
+ : `${office.title}（月給210,000円～、募集中）`;
+assert.ok(config.answer('横浜の求人').text.includes(officeStatus));
 const homepage=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const listing=fs.readFileSync(new URL('../recruit/index.html',import.meta.url),'utf8');
 const sapporoPage=fs.readFileSync(new URL('../recruit/sapporo/index.html',import.meta.url),'utf8');

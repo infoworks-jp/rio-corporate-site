@@ -44,7 +44,7 @@ def publication_status(job):
         if job.get('validThrough'):
             label += '｜' + job['validThrough'][:10].replace('-', '/') + 'まで'
         return label
-    return '通常掲載中'
+    return '募集中'
 
 def actions(job):
     if job.get('status') == 'closed':

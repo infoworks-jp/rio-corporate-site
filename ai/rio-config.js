@@ -3,7 +3,7 @@ import jobs from './rio-jobs.generated.js?v=20261109-jobs';
 const unknown='正確な内容は株式会社 吏央へ直接お問い合わせください。';
 const officeJobs=office=>jobs.filter(job=>job.office===office);
 const dateLabel=value=>value?value.slice(0,10).replaceAll('-','/'):'';
-const paidLabel=job=>job.status==='closed'?`募集終了・Airワーク広告番号${job.airworkAdId}・求人番号${job.airworkJobId}・${dateLabel(job.validThrough)}終了`:job.airworkAdId?`Airワーク有料広告配信中・広告番号${job.airworkAdId}・求人番号${job.airworkJobId}・${dateLabel(job.validThrough)}まで`:'通常掲載中';
+const paidLabel=job=>job.status==='closed'?`募集終了・Airワーク広告番号${job.airworkAdId}・求人番号${job.airworkJobId}・${dateLabel(job.validThrough)}終了`:job.airworkAdId?`Airワーク有料広告配信中・広告番号${job.airworkAdId}・求人番号${job.airworkJobId}・${dateLabel(job.validThrough)}まで`:'募集中';
 const jobLine=job=>`${job.title}（${job.salary}、${paidLabel(job)}）`;
 const sapporoJobs=officeJobs('札幌本社');
 const yokohamaJobs=officeJobs('横浜支店');

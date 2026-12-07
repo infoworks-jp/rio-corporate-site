@@ -55,6 +55,11 @@ test('office role uses monthly pay with no invented upper limit and correct appl
   assert.deepEqual(schema.baseSalary.value,{'@type':'QuantitativeValue',minValue:210000,unitText:'MONTH'});
   assert.match(page,/href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
   assert.match(read('index.html'),/href="recruit\/yokohama-office\/"/);
+  if(!office.airworkAdId) assert.match(page,/<p class="job-status">募集中<\/p>/);
+  if(!office.validThrough){
+   assert.ok(!('validThrough' in schema));
+   assert.doesNotMatch(page,/掲載終了：|紹介期限：/);
+  }
  }
  assert.match(page,/月給210,000円～/);
  assert.match(page,/CCUS/);assert.match(page,/Buildee/);assert.match(page,/10:00～19:00/);
