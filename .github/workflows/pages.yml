@@ -27,23 +27,24 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
+        id: upload_site
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
       - name: Deploy with verified artifact metadata
         id: deployment
         uses: actions/github-script@v7
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.upload_site.outputs.artifact_id }}
         with:
           script: |
-            // REST lists the uploaded artifact reliably when the artifact-service
-            // listing used by deploy-pages returns an empty result.
+            // Use this upload's confirmed ID; artifact listings can lag behind upload.
             const repo = context.repo;
-            const result = await github.rest.actions.listWorkflowRunArtifacts({ ...repo, run_id: context.runId });
-            const artifacts = result.data.artifacts.filter(a => a.name === 'github-pages' && !a.expired);
-            if (artifacts.length !== 1) throw new Error('Expected one Pages artifact');
+            const artifactId = process.env.PAGES_ARTIFACT_ID;
+            if (!/^\d+$/.test(artifactId || '')) throw new Error('Missing Pages artifact ID');
             const idToken = await core.getIDToken();
             const deployment = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
-              ...repo, artifact_id: artifacts[0].id, pages_build_version: context.sha, oidc_token: idToken
+              ...repo, artifact_id: Number(artifactId), pages_build_version: context.sha, oidc_token: idToken
             });
             core.setOutput('page_url', deployment.data.page_url);
             for (let attempt = 0; attempt < 60; attempt++) {
