@@ -51,7 +51,7 @@ jobs:
                 ...repo, deployment_id: deployment.data.id
               });
               if (status.data.status === 'succeed') return;
-              if (!['deployment_in_progress', 'queued', 'pending'].includes(status.data.status)) {
+              if (!['deployment_queued', 'deployment_in_progress', 'queued', 'pending'].includes(status.data.status)) {
                 throw new Error('Pages deployment status: ' + status.data.status);
               }
               await new Promise(resolve => setTimeout(resolve, 5000));
