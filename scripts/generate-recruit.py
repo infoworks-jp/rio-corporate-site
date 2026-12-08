@@ -40,6 +40,10 @@ def publication_status(job):
     if job.get('status') == 'closed':
         return '募集終了｜Airワーク有料広告の配信は終了しました'
     if job.get('airworkAdId'):
+        if job.get('airworkAdStartsOn') and job.get('validThrough'):
+            start = job['airworkAdStartsOn'].replace('-', '/')
+            end = job['validThrough'][:10].replace('-', '/')
+            return f'募集中｜Airワーク有料広告 {job["airworkAdId"]}｜配信期間 {start}〜{end}'
         label = f'Airワーク有料掲載中｜広告番号 {job["airworkAdId"]}'
         if job.get('validThrough'):
             label += '｜' + job['validThrough'][:10].replace('-', '/') + 'まで'
@@ -140,6 +144,7 @@ for job in JOBS:
         'intro': job['intro'],
         'validThrough': job.get('validThrough'),
         'airworkAdId': job.get('airworkAdId'),
+        **({'airworkAdStartsOn': job['airworkAdStartsOn']} if job.get('airworkAdStartsOn') else {}),
         'airworkJobId': job.get('airworkJobId'),
         'reviewed': job.get('reviewed', REVIEWED),
         'status': job.get('status', 'open'),

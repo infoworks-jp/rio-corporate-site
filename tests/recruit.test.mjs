@@ -56,6 +56,14 @@ test('office role uses monthly pay with no invented upper limit and correct appl
   assert.match(page,/href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
   assert.match(read('index.html'),/href="recruit\/yokohama-office\/"/);
   if(!office.airworkAdId) assert.match(page,/<p class="job-status">募集中<\/p>/);
+  if(office.airworkAdStartsOn && office.validThrough){
+   const start=office.airworkAdStartsOn.replaceAll('-','/');
+   const end=office.validThrough.slice(0,10).replaceAll('-','/');
+   const status=`募集中｜Airワーク有料広告 ${office.airworkAdId}｜配信期間 ${start}〜${end}`;
+   assert.ok(page.includes(status));
+   assert.ok(read('recruit/index.html').includes(status));
+   assert.equal(schema.validThrough,office.validThrough);
+  }
   if(!office.validThrough){
    assert.ok(!('validThrough' in schema));
    assert.doesNotMatch(page,/掲載終了：|紹介期限：/);
