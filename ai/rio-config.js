@@ -1,4 +1,4 @@
-import jobs from './rio-jobs.generated.js?v=20261208-jobs';
+import jobs from './rio-jobs.generated.js?v=20261209-jobs';
 
 const unknown='正確な内容は株式会社 吏央へ直接お問い合わせください。';
 const officeJobs=office=>jobs.filter(job=>job.office===office);

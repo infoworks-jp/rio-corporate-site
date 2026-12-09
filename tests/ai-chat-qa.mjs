@@ -5,7 +5,7 @@ import {createChatProvider} from '../ai/chat-provider.js';
 assert.equal(config.topics.length,9);
 for(const t of config.topics){const a=await createChatProvider().answer({question:t.label,config});assert.ok(a.text);assert.ok(a.cta.every(c=>config.links[c]));}
 assert.match(config.answer('給料について').text,/経験・資格・能力・勤務内容等で変動/);
-assert.match(config.answer('横浜の給料').text,/広告番号3018334/);
+assert.match(config.answer('横浜の給料').text,/日給12,000円～17,000円.*広告番号3018334/);
 assert.match(config.answer('横浜の給料').text,/2026\/12\/31/);
 assert.match(config.answer('札幌の求人').text,/広告番号3092331.*2026\/12\/20まで/);
 const office=JSON.parse(fs.readFileSync(new URL('../recruit/jobs.json',import.meta.url),'utf8')).find(job=>job.slug==='yokohama-office');

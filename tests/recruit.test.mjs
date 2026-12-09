@@ -7,8 +7,11 @@ const jobs=JSON.parse(read('recruit/jobs.json'));
 test('current construction and office jobs retain verified application links',()=>{
  assert.deepEqual(jobs.map(j=>j.slug),['sapporo','yokohama','yokohama-office']);
  assert.equal(chatJobs.length,3);
- for(const [i,jk,min,max] of [[0,'186fc84748c75fce',11000,15000],[1,'781dac6412229d3f',13000,17000]]){
-  const j=jobs[i];assert.equal(j.applyUrl,`https://jp.indeed.com/viewjob?jk=${jk}`);assert.equal(j.source,j.applyUrl);
+ for(const [i,applyUrl,min,max] of [
+  [0,'https://jp.indeed.com/viewjob?jk=186fc84748c75fce',11000,15000],
+  [1,'https://arwrk.net/recruit/rio/6037094/',12000,17000],
+ ]){
+  const j=jobs[i];assert.equal(j.applyUrl,applyUrl);assert.equal(j.source,j.applyUrl);
   assert.equal(j.salaryMin,min);assert.equal(j.salaryMax,max);
   const page=read(`recruit/${j.slug}/index.html`);
   if(j.status==='closed'){
@@ -38,6 +41,9 @@ test('current working conditions replace outdated ones; ambiguity is disclosed',
  const sapporo=read('recruit/sapporo/index.html'),yokohama=read('recruit/yokohama/index.html');
  assert.match(sapporo,/運転手当300円／出勤1日/);assert.match(sapporo,/送迎手当300円／出勤1日/);
  assert.match(sapporo,/本採用と同じ.*給与条件が異なる/);assert.doesNotMatch(sapporo,/18,000|週休2日制|固定残業代あり/);
+ assert.match(yokohama,/基本給は日給12,000円～17,000円/);
+ assert.match(yokohama,/日給12,000円×22日＝264,000円/);
+ assert.doesNotMatch(yokohama,/日給13,000円|286,000円/);
  assert.match(yokohama,/試用期間中の基本給は日給11,000円/);assert.match(yokohama,/月平均20時間以内/);
  assert.match(yokohama,/18～26日/);assert.match(yokohama,/喫煙所あり（屋内）/);
  assert.doesNotMatch(yokohama,/12,000円～16,000円|通勤手当なし|年間休日105|74歳|賞与なし|食事付き|鴨居/);
