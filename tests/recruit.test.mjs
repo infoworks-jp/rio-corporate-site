@@ -54,8 +54,11 @@ test('office role uses monthly pay with no invented upper limit and correct appl
  const office=JSON.parse(read('recruit/jobs.json')).find(job=>job.slug==='yokohama-office');
  if(office.status==='closed'){
   assert.match(page,/募集終了/);
-  assert.doesNotMatch(page,/JobPosting|href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"/);
+  assert.doesNotMatch(page,/JobPosting|href="https:\/\/arwrk.net\/recruit\/rio\/14311742\/"|Airワークの求人ページからご応募ください/);
+  if(!office.closedAt) assert.doesNotMatch(page,/掲載終了：/);
   assert.doesNotMatch(read('index.html'),/href="recruit\/yokohama-office\/"/);
+  assert.match(read('recruit/index.html'),/一般事務[^<]*<\/h2><\/a><p class="job-status">募集終了/);
+  assert.doesNotMatch(read('recruit/index.html'),/横浜支店の事務を募集しています/);
  }else{
   const schema=JSON.parse(page.match(/application\/ld\+json">(.*?)<\/script>/)[1]);
   assert.deepEqual(schema.baseSalary.value,{'@type':'QuantitativeValue',minValue:210000,unitText:'MONTH'});

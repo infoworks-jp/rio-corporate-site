@@ -1,10 +1,14 @@
-import jobs from './rio-jobs.generated.js?v=20261209-jobs';
+import jobs from './rio-jobs.generated.js?v=20261211-jobs';
 
 const unknown='正確な内容は株式会社 吏央へ直接お問い合わせください。';
 const officeJobs=office=>jobs.filter(job=>job.office===office);
 const dateLabel=value=>value?value.slice(0,10).replaceAll('-','/'):'';
 function paidLabel(job) {
- if (job.status === 'closed') return `募集終了・Airワーク広告番号${job.airworkAdId}・求人番号${job.airworkJobId}・${dateLabel(job.validThrough)}終了`;
+ if (job.status === 'closed') {
+  const reference = job.airworkAdId ? `・Airワーク広告番号${job.airworkAdId}・求人番号${job.airworkJobId}` : '';
+  const closedDate = job.closedAt ? `・${dateLabel(job.closedAt)}終了` : '';
+  return `募集終了${reference}${closedDate}`;
+ }
  if (!job.airworkAdId) return '募集中';
  const reference = `広告番号${job.airworkAdId}・求人番号${job.airworkJobId}`;
  if (job.airworkAdStartsOn && job.validThrough) {
