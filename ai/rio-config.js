@@ -1,4 +1,4 @@
-import jobs from './rio-jobs.generated.js?v=20261211-jobs';
+import jobs from './rio-jobs.generated.js?v=20261214-jobs';
 
 const unknown='正確な内容は株式会社 吏央へ直接お問い合わせください。';
 const officeJobs=office=>jobs.filter(job=>job.office===office);
@@ -19,6 +19,11 @@ function paidLabel(job) {
 const jobLine=job=>`${job.title}（${job.salary}、${paidLabel(job)}）`;
 const sapporoJobs=officeJobs('札幌本社');
 const yokohamaJobs=officeJobs('横浜支店');
+const trialLine=job=>{
+ if(job.status==='closed')return `${job.office}の${job.title}は募集終了です。`;
+ if(!job.trialConditions?.length)return '';
+ return `${job.office}の${job.title}。 ${job.trialConditions.join('')}`;
+};
 const salary=`求人情報は、${jobs.map(job=>`${job.office}の${jobLine(job)}`).join('、')}です。経験・資格・能力・勤務内容等で変動します。応募先の最新条件を必ずご確認ください。給与額・採用を確約するものではありません。`;
 const sapporoText=`札幌本社では${sapporoJobs.map(job=>jobLine(job)).join('、')}を掲載しています。勤務地は札幌市内が中心です。最新の募集状況・勤務開始時期は採用窓口へご確認ください。`;
 const yokohamaText=`横浜支店では${yokohamaJobs.map(job=>jobLine(job)).join('、')}を掲載しています。募集状況・条件・応募方法は求人ページまたは横浜支店へご確認ください。採用や勤務開始日を確約することはできません。`;
@@ -53,6 +58,17 @@ export default {
   if(/個人情報|社員の|従業員の|内部|財務|法律|違法|合法|労災|未公開|保証|確約/.test(q))return {text:unknown,cta:['contact','phone']};
   if(/相談|見積|発注|問い合わせ|問合せ/.test(q))return {text:'工事内容・場所・希望時期をお問い合わせ窓口からお知らせください。金額・工期・対応可否は担当者が確認してご案内します。',cta:['contact','phone','yokohamaPhone']};
   if(/電話|連絡先/.test(q))return {text:'札幌本社：011-374-8012、横浜支店：045-930-3366です。',cta:['phone','yokohamaPhone']};
+  if(/試用|研修期間/.test(q)){
+   const asksSapporo=/札幌|北海道/.test(q);
+   const asksYokohama=/横浜|神奈川/.test(q);
+   let candidates=jobs;
+   if(asksSapporo&&!asksYokohama)candidates=sapporoJobs;
+   if(asksYokohama&&!asksSapporo)candidates=yokohamaJobs;
+   const roles=q.match(/一般事務|解体工|土木作業員/g)??[];
+   if(roles.length)candidates=candidates.filter(job=>roles.some(role=>job.title.includes(role)));
+   const text=candidates.map(trialLine).filter(Boolean).join('\n');
+   return {text:text||unknown,cta:['jobs','contact']};
+  }
   if(/横浜/.test(q))return topics[6];
   const priority=[topics[1],topics[2],topics[4],topics[3],topics[7],topics[5],topics[8],topics[0]];
   return priority.find(t=>t.terms.test(q))??{text:unknown,cta:['contact','phone']};

@@ -8,6 +8,8 @@ assert.match(config.answer('給料について').text,/経験・資格・能力�
 assert.match(config.answer('横浜の給料').text,/日給12,000円～17,000円.*広告番号3018334/);
 assert.match(config.answer('横浜の給料').text,/2026\/12\/31/);
 assert.match(config.answer('札幌の求人').text,/広告番号3092331.*2026\/12\/20まで/);
+assert.match(config.answer('札幌の試用期間の給与').text,/札幌本社.*試用期間は1か月.*日給10,000円/);
+assert.match(config.answer('横浜の土木作業員の試用期間').text,/横浜支店.*日給11,000円/);
 const office=JSON.parse(fs.readFileSync(new URL('../recruit/jobs.json',import.meta.url),'utf8')).find(job=>job.slug==='yokohama-office');
 const formatDate=value=>value.slice(0,10).replaceAll('-','/');
 const officeStatus=office.status==='closed'
@@ -19,6 +21,7 @@ const officeStatus=office.status==='closed'
  : `${office.title}（月給210,000円～、募集中）`;
 const yokohamaAnswer=config.answer('横浜の求人').text;
 assert.ok(yokohamaAnswer.includes(officeStatus));
+if(office.status==='closed')assert.match(config.answer('横浜の一般事務の試用期間').text,/一般事務.*募集終了/);
 if(office.status==='closed' && !office.closedAt && office.validThrough){
  assert.ok(!yokohamaAnswer.includes(`${formatDate(office.validThrough)}終了`));
 }

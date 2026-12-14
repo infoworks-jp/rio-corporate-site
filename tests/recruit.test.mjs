@@ -37,10 +37,11 @@ test('old Sapporo URLs redirect without old jobs or duplicate structured data',(
  for(const p of ['index.html','recruit/index.html','sitemap.xml','ai/rio-config.js','ai/rio-jobs.generated.js','work-guide/index.html']) assert.doesNotMatch(read(p),/sapporo-entry|sapporo-experienced|91ce7644bf2afaab/);
  assert.equal((read('recruit/index.html').match(/class="job-card"/g)||[]).length,3);
 });
-test('current working conditions replace outdated ones; ambiguity is disclosed',()=>{
+test('current working conditions and trial wages replace outdated ones',()=>{
  const sapporo=read('recruit/sapporo/index.html'),yokohama=read('recruit/yokohama/index.html');
  assert.match(sapporo,/運転手当300円／出勤1日/);assert.match(sapporo,/送迎手当300円／出勤1日/);
- assert.match(sapporo,/本採用と同じ.*給与条件が異なる/);assert.doesNotMatch(sapporo,/18,000|週休2日制|固定残業代あり/);
+ assert.match(sapporo,/試用期間は1か月で、期間中の基本給は日給10,000円です/);
+ assert.doesNotMatch(sapporo,/本採用と同じ|給与条件が異なる|18,000|週休2日制|固定残業代あり/);
  assert.match(yokohama,/基本給は日給12,000円～17,000円/);
  assert.match(yokohama,/日給12,000円×22日＝264,000円/);
  assert.doesNotMatch(yokohama,/日給13,000円|286,000円/);

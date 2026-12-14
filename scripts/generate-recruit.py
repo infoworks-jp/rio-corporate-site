@@ -149,6 +149,7 @@ for job in JOBS:
         'airworkTitle': job.get('airworkTitle', job['title']),
         'office': job['office'],
         'salary': wage(job),
+        'trialConditions': next((section['paragraphs'] for section in job['sections'] if section['title'].startswith('試用')), []),
         'intro': job['intro'],
         'validThrough': job.get('validThrough'),
         'airworkAdId': job.get('airworkAdId'),
