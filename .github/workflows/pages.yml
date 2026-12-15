@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Verify deployment and contact link regressions
+        run: node --test tests/pages-deployment.test.mjs tests/contact-link.test.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
@@ -52,9 +54,11 @@ jobs:
                 ...repo, deployment_id: deployment.data.id
               });
               if (status.data.status === 'succeed') return;
-              if (!['deployment_queued', 'deployment_in_progress', 'queued', 'pending'].includes(status.data.status)) {
+              // Match actions/deploy-pages: wait for progress states, fail on final errors.
+              if (['deployment_failed', 'deployment_perms_error', 'deployment_content_failed', 'deployment_cancelled', 'deployment_lost'].includes(status.data.status)) {
                 throw new Error('Pages deployment status: ' + status.data.status);
               }
+              core.info('Pages deployment status: ' + status.data.status);
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
             throw new Error('Pages deployment timed out');
