@@ -38,7 +38,7 @@ def wage(job):
 
 def publication_status(job):
     if job.get('status') == 'closed':
-        return '募集終了｜Airワーク有料広告の配信は終了しました'
+        return '募集終了（当サイト）｜Airワーク有料広告の配信終了' if job.get('airworkAdId') else '募集終了（当サイト）'
     if job.get('airworkAdId'):
         if job.get('airworkAdStartsOn') and job.get('validThrough'):
             start = job['airworkAdStartsOn'].replace('-', '/')
@@ -52,15 +52,15 @@ def publication_status(job):
 
 def actions(job):
     if job.get('status') == 'closed':
-        return f'<div class="actions"><span class="button" aria-disabled="true">この募集は終了しました</span><a class="text-link" href="tel:{job["phone"].replace("-", "")}">今後の募集を電話で確認 {job["phone"]}</a></div>'
+        return f'<div class="actions"><span class="button" aria-disabled="true">募集終了（当サイト）</span><a class="text-link" href="tel:{job["phone"].replace("-", "")}">今後の募集を電話で確認 {job["phone"]}</a></div>'
     return f'<div class="actions"><a class="button" href="{esc(job["applyUrl"], quote=True)}" target="_blank" rel="noopener noreferrer">{esc(job.get("applyLabel", "Indeedで募集要項・応募先を確認 ↗"))}</a><a class="text-link" href="tel:{job["phone"].replace("-", "")}">電話で応募・相談 {job["phone"]}</a></div>'
 
 for job in JOBS:
     path = '/recruit/' + job['slug'] + '/'
     title = f'{job["title"]}の求人｜{job["office"]}｜株式会社吏央'
     closed = job.get('status') == 'closed'
-    intro = '募集は終了しました。以下は掲載時の条件です。' if closed else job['intro']
-    description = f'株式会社吏央 {job["office"]}の{job["title"]}。募集は終了しました。' if closed else f'株式会社吏央 {job["office"]}の正社員募集。{wage(job)}。{intro}'
+    intro = '当サイトでの募集は終了しました。以下は掲載時の条件です。' if closed else job['intro']
+    description = f'株式会社吏央 {job["office"]}の{job["title"]}。当サイトでの募集は終了しました。' if closed else f'株式会社吏央 {job["office"]}の正社員募集。{wage(job)}。{intro}'
     guide_anchor = 'dismantle' if 'sapporo' in job['slug'] else 'earthworks'
     guide_label = '解体' if guide_anchor == 'dismantle' else '土工・とび・仮設'
     sections = ''
@@ -97,8 +97,8 @@ for job in JOBS:
     page = head(title, description, path, schema) + f'''<main class="wrap job-main" id="main">
 <nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><a href="/recruit/">採用情報</a><span>/</span><span aria-current="page">{esc(job['office'])}・{esc(job['title'])}</span></nav>
 <div class="job-hero"><div><p class="eyebrow">{esc(job['office'])} ／ 正社員</p><h1>{esc(job['title'])}</h1><p class="job-status">{esc(publication_status(job))}</p><p class="job-salary">{wage(job)}</p><p class="job-intro">{esc(intro)}</p><p class="job-dates">{dates}</p>{actions(job)}</div><img src="/assets/site/{job['photo']}" alt="株式会社吏央 {job['office']}" width="449" height="323"></div>
-<div class="job-sections">{sections}</div><section class="apply-box" id="apply"><h2>{'募集終了' if job.get('status') == 'closed' else '応募・お問い合わせ'}</h2><p>株式会社吏央 {esc(job['office'])} 採用窓口</p>{actions(job)}<p>{'この求人の応募受付は終了しました。今後の募集は採用窓口へご確認ください。' if job.get('status') == 'closed' else esc(job.get('contactNote', '勤務開始日や寮についてもご相談ください。'))}</p></section>
-<p class="job-note">{'この求人は募集を終了しました。' if job.get('status') == 'closed' else f'<a class="source-link" href="{esc(job["source"], quote=True)}" target="_blank" rel="noopener noreferrer">掲載中の元の募集要項を確認する ↗</a>。募集状況や個別の条件は、応募時に採用窓口へご確認ください。'}</p></main>''' + FOOT
+<div class="job-sections">{sections}</div><section class="apply-box" id="apply"><h2>{'募集終了' if closed else '応募・お問い合わせ'}</h2><p>株式会社吏央 {esc(job['office'])} 採用窓口</p>{actions(job)}<p>{'今後の募集は採用窓口へご確認ください。' if closed else esc(job.get('contactNote', '勤務開始日や寮についてもご相談ください。'))}</p></section>
+{'' if closed else f'<p class="job-note"><a class="source-link" href="{esc(job["source"], quote=True)}" target="_blank" rel="noopener noreferrer">掲載中の元の募集要項を確認する ↗</a>。募集状況や個別の条件は、応募時に採用窓口へご確認ください。</p>'}</main>''' + FOOT
     output = ROOT / path.strip('/') / 'index.html'
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(page)
@@ -116,7 +116,7 @@ listing += f'''<main id="main">
 <section class="sakura-hero" aria-labelledby="recruit-title">
 <div class="sakura-scenery" aria-hidden="true"><img class="sakura-poster" src="/assets/recruit/glass-hand-hd-poster.jpg" alt="" width="1920" height="1120" fetchpriority="high"><video class="sakura-video" data-src="/assets/recruit/glass-hand-hd.mp4" poster="/assets/recruit/glass-hand-hd-poster.jpg" width="1920" height="1120" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
 <div class="sakura-copy"><p class="sakura-kicker">株式会社 吏央 <span>RECRUIT</span></p><h1 id="recruit-title">未経験の方には、<br>作業を<span class="sakura-highlight">一つずつ</span>教えます。</h1><p class="sakura-lead">{listing_lead}<br>経験のある方も、これから始める方もご相談ください。</p><a class="sakura-cta" href="#open-positions">募集を見る <span aria-hidden="true">↓</span></a></div>
-<button class="sakura-motion" type="button" aria-pressed="false" hidden>動きを止める</button><span class="sakura-caption" aria-hidden="true">札幌・横浜の現場スタッフ募集</span>
+<button class="sakura-motion" type="button" aria-pressed="false" hidden>動きを止める</button><span class="sakura-caption" aria-hidden="true">札幌・横浜の採用情報</span>
 </section>
 <div class="wrap job-main" id="open-positions"><nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><span aria-current="page">採用情報</span></nav><p class="eyebrow">株式会社吏央 ／ 札幌・横浜</p><h2 class="recruit-list-title">採用情報</h2><p class="job-intro">仕事内容や給与は、下の募集から確認できます。寮のことや働き始める時期など、気になることがあれば各拠点へお電話ください。これまでの経験や希望も聞かせてください。</p><aside class="work-guide-note work-guide-intro"><p class="eyebrow">はじめての方へ</p><h2>どんな仕事か、まずは見てみよう。</h2><p>解体・土工・とびの仕事と、入社して最初にすることをイラストで紹介します。</p><a class="text-link" href="/work-guide/">イラストでわかる 吏央の仕事 →</a></aside><div class="job-list">{cards}</div><p class="job-note">募集状況は各求人カードと詳細ページに表示しています。詳しい条件は各ページからご確認ください。</p></div></main>''' + FOOT
 (ROOT / 'recruit/index.html').write_text(listing)

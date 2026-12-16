@@ -15,9 +15,11 @@ test('current construction and office jobs retain verified application links',()
   assert.equal(j.salaryMin,min);assert.equal(j.salaryMax,max);
   const page=read(`recruit/${j.slug}/index.html`);
   if(j.status==='closed'){
-   assert.match(page,/募集終了/);
-   assert.doesNotMatch(page,/JobPosting/);
+   assert.match(page,/募集終了（当サイト）/);
+   assert.doesNotMatch(page,/JobPosting|この求人の応募受付は終了/);
    assert.ok(!page.includes(`href="${j.applyUrl}"`));
+   assert.ok(!read('index.html').includes('href="recruit/'+j.slug+'/"'));
+   assert.ok(read('recruit/index.html').includes('href="/recruit/'+j.slug+'/"><h2>'+j.title+'</h2></a><p class="job-status">募集終了（当サイト）'));
    continue;
   }
   assert.equal(page.split(`href="${j.applyUrl}"`).length-1,3);

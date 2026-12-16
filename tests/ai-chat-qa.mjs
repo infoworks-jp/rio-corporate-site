@@ -5,12 +5,11 @@ import {createChatProvider} from '../ai/chat-provider.js';
 assert.equal(config.topics.length,9);
 for(const t of config.topics){const a=await createChatProvider().answer({question:t.label,config});assert.ok(a.text);assert.ok(a.cta.every(c=>config.links[c]));}
 assert.match(config.answer('給料について').text,/経験・資格・能力・勤務内容等で変動/);
-assert.match(config.answer('横浜の給料').text,/日給12,000円～17,000円.*広告番号3018334/);
-assert.match(config.answer('横浜の給料').text,/2026\/12\/31/);
 assert.match(config.answer('札幌の求人').text,/広告番号3092331.*2026\/12\/20まで/);
 assert.match(config.answer('札幌の試用期間の給与').text,/札幌本社.*試用期間は1か月.*日給10,000円/);
-assert.match(config.answer('横浜の土木作業員の試用期間').text,/横浜支店.*日給11,000円/);
-const office=JSON.parse(fs.readFileSync(new URL('../recruit/jobs.json',import.meta.url),'utf8')).find(job=>job.slug==='yokohama-office');
+const jobs=JSON.parse(fs.readFileSync(new URL('../recruit/jobs.json',import.meta.url),'utf8'));
+const civil=jobs.find(job=>job.slug==='yokohama');
+const office=jobs.find(job=>job.slug==='yokohama-office');
 const formatDate=value=>value.slice(0,10).replaceAll('-','/');
 const officeStatus=office.status==='closed'
  ? '募集終了' + (office.airworkAdId ? `・Airワーク広告番号${office.airworkAdId}・求人番号${office.airworkJobId}` : '')
@@ -31,13 +30,26 @@ const sapporoPage=fs.readFileSync(new URL('../recruit/sapporo/index.html',import
 const yokohamaPage=fs.readFileSync(new URL('../recruit/yokohama/index.html',import.meta.url),'utf8');
 const chatCss=fs.readFileSync(new URL('../ai/chat.css',import.meta.url),'utf8');
 assert.match(homepage,/href="recruit\/sapporo\/"/);
-assert.match(homepage,/href="recruit\/yokohama\/"/);
 assert.match(listing,/広告番号 3092331/);
-assert.match(listing,/Airワーク有料掲載中｜広告番号 3018334｜2026\/12\/31まで/);
 assert.match(sapporoPage,/広告番号 3092331/);
 assert.match(sapporoPage,/JobPosting/);
-assert.match(yokohamaPage,/広告番号 3018334/);
-assert.match(yokohamaPage,/application\/ld\+json/);
+const civilTrial=config.answer('横浜の土木作業員の試用期間').text;
+if(civil.status==='closed'){
+ assert.match(yokohamaAnswer,/土木作業員（吏央サイトでの募集終了・Airワーク広告番号3018334/);
+ if(!civil.closedAt)assert.ok(!yokohamaAnswer.includes(formatDate(civil.validThrough)+'終了'));
+ assert.match(civilTrial,/土木作業員.*吏央サイトでは募集終了/);
+ assert.doesNotMatch(civilTrial,/日給11,000円/);
+ assert.doesNotMatch(homepage,/href="recruit\/yokohama\/"/);
+ assert.match(listing,/土木作業員<\/h2><\/a><p class="job-status">募集終了（当サイト）/);
+ assert.doesNotMatch(yokohamaPage,/JobPosting|この求人の応募受付は終了/);
+}else{
+ assert.match(config.answer('横浜の給料').text,/日給12,000円～17,000円.*広告番号3018334/);
+ assert.ok(yokohamaAnswer.includes(formatDate(civil.validThrough)));
+ assert.match(civilTrial,/横浜支店.*日給11,000円/);
+ assert.match(homepage,/href="recruit\/yokohama\/"/);
+ assert.match(listing,/Airワーク有料掲載中｜広告番号 3018334/);
+ assert.match(yokohamaPage,/JobPosting/);
+}
 assert.match(chatCss,/\.ai-chat-history\{[^}]*overflow:visible/);
 assert.doesNotMatch(chatCss,/\.ai-chat-history\{[^}]*overscroll-behavior:contain/);
 assert.deepEqual(config.answer('応募したい').cta,['apply','phone','yokohamaPhone','contact']);
