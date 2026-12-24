@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://rio-works.com'
 REVIEWED = '2026-11-09'
 JOBS = json.loads((ROOT / 'recruit/jobs.json').read_text())
+OPEN_JOBS = [job for job in JOBS if job.get('status') != 'closed']
+NO_OPEN_JOBS = '現在、吏央サイトで募集中の求人はありません。'
 esc = html.escape
 
 def js_string(value):
@@ -109,16 +111,21 @@ for job in JOBS:
     card_label = '終了した募集の詳細を見る →' if closed else '募集要項・応募方法を見る →'
     intro = '掲載時の仕事内容や条件をご確認いただけます。' if closed else job['intro']
     cards += f'''<article class="job-card"><p class="eyebrow">{job['office']} ／ 正社員</p><a href="/recruit/{job['slug']}/"><h2>{esc(job['title'])}</h2></a><p class="job-status">{esc(publication_status(job))}</p><p class="job-salary">{wage(job)}</p><p>{esc(intro)}</p><div class="actions"><a class="button" href="/recruit/{job['slug']}/">{card_label}</a></div></article>'''
-has_open_office_job = any(job.get('category') == 'office' and job.get('status') != 'closed' for job in JOBS)
-listing_lead = '現場の仕事と、横浜支店の事務を募集しています。' if has_open_office_job else '札幌・横浜の採用情報をご案内します。'
-listing = head('採用情報・求人一覧｜札幌・横浜｜株式会社吏央', '株式会社吏央の札幌・横浜の求人一覧。各職種の募集状況、給与、仕事内容、勤務地、応募方法をご確認いただけます。', '/recruit/')
+has_open_office_job = any(job.get('category') == 'office' for job in OPEN_JOBS)
+listing_lead = ('現場の仕事と、横浜支店の事務を募集しています。'
+                if has_open_office_job else '札幌・横浜の採用情報をご案内します。')
+listing_description = '株式会社吏央の札幌・横浜の求人一覧。各職種の募集状況、給与、仕事内容、勤務地をご確認いただけます。'
+listing_button = '募集を見る' if OPEN_JOBS else '求人情報を見る'
+listing_intro = ('仕事内容や給与は、下の募集から確認できます。寮や勤務開始時期については、各拠点へお電話ください。'
+                 if OPEN_JOBS else NO_OPEN_JOBS + ' 以下は過去の求人情報です。今後の募集は各拠点へご確認ください。')
+listing = head('採用情報・求人一覧｜札幌・横浜｜株式会社吏央', listing_description, '/recruit/')
 listing += f'''<main id="main">
 <section class="sakura-hero" aria-labelledby="recruit-title">
 <div class="sakura-scenery" aria-hidden="true"><img class="sakura-poster" src="/assets/recruit/glass-hand-hd-poster.jpg" alt="" width="1920" height="1120" fetchpriority="high"><video class="sakura-video" data-src="/assets/recruit/glass-hand-hd.mp4" poster="/assets/recruit/glass-hand-hd-poster.jpg" width="1920" height="1120" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture></video></div>
-<div class="sakura-copy"><p class="sakura-kicker">株式会社 吏央 <span>RECRUIT</span></p><h1 id="recruit-title">未経験の方には、<br>作業を<span class="sakura-highlight">一つずつ</span>教えます。</h1><p class="sakura-lead">{listing_lead}<br>経験のある方も、これから始める方もご相談ください。</p><a class="sakura-cta" href="#open-positions">募集を見る <span aria-hidden="true">↓</span></a></div>
+<div class="sakura-copy"><p class="sakura-kicker">株式会社 吏央 <span>RECRUIT</span></p><h1 id="recruit-title">未経験の方には、<br>作業を<span class="sakura-highlight">一つずつ</span>教えます。</h1><p class="sakura-lead">{listing_lead}</p><a class="sakura-cta" href="#open-positions">{listing_button} <span aria-hidden="true">↓</span></a></div>
 <button class="sakura-motion" type="button" aria-pressed="false" hidden>動きを止める</button><span class="sakura-caption" aria-hidden="true">札幌・横浜の採用情報</span>
 </section>
-<div class="wrap job-main" id="open-positions"><nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><span aria-current="page">採用情報</span></nav><p class="eyebrow">株式会社吏央 ／ 札幌・横浜</p><h2 class="recruit-list-title">採用情報</h2><p class="job-intro">仕事内容や給与は、下の募集から確認できます。寮のことや働き始める時期など、気になることがあれば各拠点へお電話ください。これまでの経験や希望も聞かせてください。</p><aside class="work-guide-note work-guide-intro"><p class="eyebrow">はじめての方へ</p><h2>どんな仕事か、まずは見てみよう。</h2><p>解体・土工・とびの仕事と、入社して最初にすることをイラストで紹介します。</p><a class="text-link" href="/work-guide/">イラストでわかる 吏央の仕事 →</a></aside><div class="job-list">{cards}</div><p class="job-note">募集状況は各求人カードと詳細ページに表示しています。詳しい条件は各ページからご確認ください。</p></div></main>''' + FOOT
+<div class="wrap job-main" id="open-positions"><nav class="breadcrumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><span>/</span><span aria-current="page">採用情報</span></nav><p class="eyebrow">株式会社吏央 ／ 札幌・横浜</p><h2 class="recruit-list-title">採用情報</h2><p class="job-intro">{listing_intro}</p><aside class="work-guide-note work-guide-intro"><p class="eyebrow">はじめての方へ</p><h2>どんな仕事か、まずは見てみよう。</h2><p>解体・土工・とびの仕事と、入社して最初にすることをイラストで紹介します。</p><a class="text-link" href="/work-guide/">イラストでわかる 吏央の仕事 →</a></aside><div class="job-list">{cards}</div><p class="job-note">募集状況は各求人カードと詳細ページに表示しています。詳しい条件は各ページからご確認ください。</p></div></main>''' + FOOT
 (ROOT / 'recruit/index.html').write_text(listing)
 
 # Keep the homepage recruitment links in sync with the same job source.
@@ -126,8 +133,8 @@ homepage_path = ROOT / 'index.html'
 homepage = homepage_path.read_text()
 homepage_links = ''.join(
     f'<a href="recruit/{job["slug"]}/"><span class="arm-job-name">{esc(job["office"])}｜{esc(job["title"])}</span><strong class="arm-job-pay">{wage(job)}</strong> <span aria-hidden="true">→</span></a>'
-    for job in JOBS if job.get('status') != 'closed'
-) + '<a href="recruit/">求人一覧・応募方法 <span>→</span></a>'
+    for job in OPEN_JOBS
+) + '<a href="recruit/">求人一覧 <span>→</span></a>'
 homepage, replacements = re.subn(
     r'<!-- RECRUIT_LINKS_START -->.*?<!-- RECRUIT_LINKS_END -->',
     '<!-- RECRUIT_LINKS_START -->' + homepage_links + '<!-- RECRUIT_LINKS_END -->',
@@ -137,6 +144,15 @@ homepage, replacements = re.subn(
 )
 if replacements != 1:
     raise RuntimeError('Homepage recruitment link markers are missing or duplicated.')
+homepage_status = '現在の募集状況は求人一覧をご確認ください。' if OPEN_JOBS else NO_OPEN_JOBS
+homepage, replacements = re.subn(
+    r'<!-- RECRUIT_STATUS_START -->.*?<!-- RECRUIT_STATUS_END -->',
+    '<!-- RECRUIT_STATUS_START -->' + homepage_status + '<!-- RECRUIT_STATUS_END -->',
+    homepage,
+    flags=re.DOTALL,
+)
+if replacements != 2:
+    raise RuntimeError('Expected homepage recruitment status markers for desktop and mobile.')
 homepage_path.write_text(homepage)
 
 # The site chat consumes the same reviewed job source as the public pages.
@@ -172,7 +188,7 @@ for job in JOBS:
     for legacy_slug in job.get('legacySlugs', []):
         destination = '/recruit/' + job['slug'] + '/'
         redirect = f'''<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>札幌の募集を統合しました｜株式会社吏央</title><link rel="canonical" href="{BASE}{destination}"><meta http-equiv="refresh" content="0;url={destination}"></head><body><main><h1>札幌の募集を一つに統合しました</h1><p>未経験者・経験者ともに、同じ募集ページでご案内しています。</p><a href="{destination}">札幌の解体工の募集要項・応募方法を見る</a></main></body></html>\n'''
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>札幌の求人情報｜株式会社吏央</title><link rel="canonical" href="{BASE}{destination}"><meta http-equiv="refresh" content="0;url={destination}"></head><body><main><h1>札幌の求人情報</h1><p>このページは移動しました。</p><a href="{destination}">札幌の解体工の求人情報を見る</a></main></body></html>\n'''
         output = ROOT / 'recruit' / legacy_slug / 'index.html'
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(redirect)
