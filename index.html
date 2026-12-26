@@ -249,6 +249,21 @@ footer{position:relative;z-index:1;align-items:center;gap:32px;padding-bottom:70
 .rio-assurance-note{font-size:12px;line-height:2;margin:28px 0 0;color:#595047}
 @media(max-width:900px){.rio-assurance-grid{grid-template-columns:1fr;gap:15px}.rio-assurance{padding-top:76px;padding-bottom:80px}.rio-assurance-group{padding:24px}.rio-assurance h2{font-size:clamp(31px,8vw,48px)}}
 </style><link rel="stylesheet" href="/brand-downloads.css?v=20261122">
+<style>
+#rio-season{color:#482f26;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;line-height:1.6}
+#rio-season:not([hidden]) ~ .eyebrow{display:none}
+#rio-season strong{display:flex;align-items:center;justify-content:center;gap:.55em;font-size:clamp(14px,4.25vw,30px);letter-spacing:.04em;color:#a32c20}
+#rio-season strong::before,#rio-season strong::after{content:"";width:min(5vw,54px);height:1px;background:#b18b4c}
+#rio-season span{display:block;margin-top:4px;font-size:clamp(11px,3.2vw,16px);letter-spacing:.04em}
+@media(prefers-reduced-motion:no-preference){
+  #rio-season strong,#rio-season span{animation:rioSeasonIn 1.1s ease-out both}
+  #rio-season span{animation-delay:.3s}
+  #rio-season strong::before,#rio-season strong::after{animation:rioSeasonLine 1.4s .3s ease-out both}
+  @keyframes rioSeasonIn{from{opacity:0;transform:translateY(8px)}}
+  @keyframes rioSeasonLine{from{transform:scaleX(0)}}
+}
+@media(max-width:360px){#rio-season strong::before,#rio-season strong::after{display:none}}
+</style>
 </head>
 <body>
 <canvas id="fluid"></canvas>
@@ -295,7 +310,44 @@ footer{position:relative;z-index:1;align-items:center;gap:32px;padding-bottom:70
   <section class="hero" id="top">
     <canvas class="hero-logo-field" aria-hidden="true"></canvas>
     <div class="vertical">人と人を、つなぐ。</div>
-    <div class="hero-copy"><div class="eyebrow">RIO — TO CONNECT PEOPLE</div><div class="hero-mark"><img class="hero-logo" draggable="false" src="assets/site/rio-hero-logo.webp" width="1536" height="1024" decoding="async" fetchpriority="high" alt="株式会社吏央（リオ） RIO Construction Company"></div><div class="hero-logo-controls"><span>触れるとほどける、つながる。</span><button type="button" data-logo-replay hidden>もう一度描く ↻</button></div><p class="tagline">真心の現場主義。</p><h1 class="hero-business">札幌の解体・横浜の土工・とび工事<br>株式会社吏央（リオ）</h1>
+    <div class="hero-copy">
+      <div id="rio-season" hidden aria-live="polite"></div>
+      <script>
+      (() => {
+        const box = document.getElementById('rio-season');
+        const start = Date.parse('2026-12-26T00:00:00+09:00');
+        const january = Date.parse('2027-01-01T00:00:00+09:00');
+        const end = Date.parse('2027-01-04T00:00:00+09:00');
+        let timer, current;
+        function refresh() {
+          clearTimeout(timer);
+          const now = Date.now();
+          const next = [start, january, end].find(time => time > now);
+          if (next) timer = setTimeout(refresh, Math.min(next - now, 2147483647));
+          if (current === next) return;
+          current = next;
+          box.hidden = next !== january && next !== end;
+          if (box.hidden) {
+            box.replaceChildren();
+            return;
+          }
+          const title = document.createElement('strong');
+          const note = document.createElement('span');
+          if (next === january) {
+            title.textContent = '今年も一年、ありがとうございました';
+            note.textContent = '皆さま、どうぞ良いお年をお迎えください。';
+          } else {
+            title.textContent = '明けましておめでとうございます';
+            note.textContent = '本年も株式会社吏央をよろしくお願いいたします。';
+          }
+          box.replaceChildren(title, note);
+        }
+        refresh();
+        window.addEventListener('pageshow', refresh);
+        document.addEventListener('visibilitychange', refresh);
+      })();
+      </script>
+      <div class="eyebrow">RIO — TO CONNECT PEOPLE</div><div class="hero-mark"><img class="hero-logo" draggable="false" src="assets/site/rio-hero-logo.webp" width="1536" height="1024" decoding="async" fetchpriority="high" alt="株式会社吏央（リオ） RIO Construction Company"></div><div class="hero-logo-controls"><span>触れるとほどける、つながる。</span><button type="button" data-logo-replay hidden>もう一度描く ↻</button></div><p class="tagline">真心の現場主義。</p><h1 class="hero-business">札幌の解体・横浜の土工・とび工事<br>株式会社吏央（リオ）</h1>
       <div class="rio-hero-actions">
         <a href="#contact">工事のご相談</a>
         <a href="recruit/">求人を見る</a>
