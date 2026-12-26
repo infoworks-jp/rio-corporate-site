@@ -256,6 +256,8 @@ footer{position:relative;z-index:1;align-items:center;gap:32px;padding-bottom:70
 #rio-season strong::before,#rio-season strong::after{content:"";width:min(5vw,54px);height:1px;background:#b18b4c}
 #rio-season span{display:block;margin-top:4px;font-size:clamp(11px,3.2vw,16px);letter-spacing:.04em}
 @media(prefers-reduced-motion:no-preference){
+  .hero.is-logo-gathering #rio-season{opacity:0}
+  .hero.is-logo-gathering #rio-season strong,.hero.is-logo-gathering #rio-season span,.hero.is-logo-gathering #rio-season strong::before,.hero.is-logo-gathering #rio-season strong::after{animation:none}
   #rio-season strong,#rio-season span{animation:rioSeasonIn 1.1s ease-out both}
   #rio-season span{animation-delay:.3s}
   #rio-season strong::before,#rio-season strong::after{animation:rioSeasonLine 1.4s .3s ease-out both}
